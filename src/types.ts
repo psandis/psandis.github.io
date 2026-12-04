@@ -17,6 +17,7 @@ export interface Project {
   tech: string[];
   github: string;
   homepage: string | null;
+  demo: string | null;
   color: string;
   updatedAt: string;
 }

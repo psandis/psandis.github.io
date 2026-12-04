@@ -6,6 +6,7 @@ import ProjectModal from "@/components/ProjectModal";
 import BackgroundMarquee from "@/components/BackgroundMarquee";
 import Footer from "@/components/Footer";
 import TerminalModal from "@/components/terminal/TerminalModal";
+import { demoUrl, featuredFirst } from "@/lib/projects";
 import { GitHubRepo, Project } from "@/types";
 
 function getAccentColors(): string[] {
@@ -26,13 +27,16 @@ function repoToProject(repo: GitHubRepo): Project {
     });
   }
 
+  const homepage = repo.homepage || (repo.has_pages ? `https://psandis.github.io/${repo.name}/` : null);
+
   return {
     id: repo.id,
     title: repo.name,
     description: repo.description || "No description provided.",
     tech: tech.length > 0 ? tech : ["Code"],
     github: repo.html_url,
-    homepage: repo.homepage || (repo.has_pages ? `https://psandis.github.io/${repo.name}/` : null),
+    homepage,
+    demo: demoUrl(repo.name, homepage),
     color: "", // filled after mount from CSS vars
     updatedAt: repo.pushed_at,
   };
@@ -55,8 +59,8 @@ export default function Index() {
         const data: GitHubRepo[] = await res.json();
         const repos = Array.isArray(data) ? data : [];
         const colors = getAccentColors();
-        setProjects(repos.map((r, i) => ({
-          ...repoToProject(r),
+        setProjects(featuredFirst(repos.map(repoToProject)).map((project, i) => ({
+          ...project,
           color: colors[i % colors.length],
         })));
       } catch (err: unknown) {

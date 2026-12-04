@@ -27,7 +27,9 @@ An interactive 3D portfolio built with React Three Fiber. Projects are fetched l
 
 - Interactive 3D project carousel with horizontal and vertical modes, auto-rotation, drag, and scroll
 - Project screenshots on cards with back-of-card mirror reflection
-- Language icon fallback for projects without screenshots
+- A cover drawn from the name for projects without a screenshot
+- Chosen projects shown first, set in `src/data/featured.json`
+- A badge on projects that can be tried in the browser
 - Project detail modal with thumbnail, tech stack, and links
 - Cyberpunk terminal with commands: `about`, `projects`, `skills`, `contact`, `tmux`
 - tmux-style split pane mode with live system stats and project feed
@@ -42,9 +44,11 @@ psandis.github.io/
 ├── public/
 │   ├── favicon.png
 │   ├── ps-logo.png
-│   ├── icons/               Language fallback icons (java, javascript, python, typescript)
+│   ├── icons/               Language icons
 │   └── projects/            Project screenshot thumbnails
 ├── src/
+│   ├── data/                Which projects are shown first
+│   ├── lib/                 Project ordering and generated covers
 │   ├── components/
 │   │   ├── CarouselScene.tsx    3D carousel with cards
 │   │   ├── FloatingHeader.tsx   Top navigation

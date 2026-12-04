@@ -2,6 +2,7 @@ import { useRef, useState, useCallback, useMemo, useEffect } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Text, RoundedBox, Float } from "@react-three/drei";
 import * as THREE from "three";
+import { projectCover } from "@/lib/cover";
 import { Project } from "@/types";
 
 function getCSSVar(name: string, fallback: string): string {
@@ -50,6 +51,8 @@ for (let i = 0; i < uvAttr.count; i++) {
   uvAttr.setXY(i, (posAttr.getX(i) + IMG_W / 2) / IMG_W, (posAttr.getY(i) + IMG_H / 2) / IMG_H);
 }
 
+const badgeGeometry = new THREE.ShapeGeometry(createRoundedRectShape(0.56, 0.15, 0.075));
+
 const vImgGeometry = new THREE.ShapeGeometry(createRoundedRectShape(VIMG_W, VIMG_H, 0.1));
 const vUvAttr = vImgGeometry.attributes.uv;
 const vPosAttr = vImgGeometry.attributes.position;
@@ -57,27 +60,23 @@ for (let i = 0; i < vUvAttr.count; i++) {
   vUvAttr.setXY(i, (vPosAttr.getX(i) + VIMG_W / 2) / VIMG_W, (vPosAttr.getY(i) + VIMG_H / 2) / VIMG_H);
 }
 
-const LANG_ICON_MAP: Record<string, string> = {
-  typescript: "/icons/typescript.png",
-  javascript: "/icons/javascript.png",
-  java: "/icons/java.png",
-  python: "/icons/python.png",
-};
-
-function CardImage({ repoName, language }: { repoName: string; language?: string }) {
+// The screenshot of a project, or a cover drawn from its name when there is none. The
+// picture is cropped to fill the frame.
+function useProjectTexture(name: string, language: string | undefined, frameAspect: number) {
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
-  const [isFallback, setIsFallback] = useState(false);
 
   useEffect(() => {
     let current: THREE.Texture | null = null;
-    const loader = new THREE.TextureLoader();
-    const url = `/projects/${repoName}.png`;
-    const applyTexture = (tex: THREE.Texture) => {
+    let gone = false;
+    const apply = (tex: THREE.Texture) => {
+      if (gone) {
+        tex.dispose();
+        return;
+      }
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
-      const img = tex.image as HTMLImageElement;
+      const img = tex.image as HTMLImageElement | HTMLCanvasElement;
       const imgAspect = img.width / img.height;
-      const frameAspect = IMG_W / IMG_H;
       if (imgAspect > frameAspect) {
         const scale = frameAspect / imgAspect;
         tex.offset.set((1 - scale) / 2, 0);
@@ -89,41 +88,30 @@ function CardImage({ repoName, language }: { repoName: string; language?: string
       }
       current = tex;
       setTexture(tex);
-      setIsFallback(false);
+    };
+    const drawCover = () => {
+      const tex = new THREE.CanvasTexture(projectCover(name, language));
+      tex.colorSpace = THREE.NoColorSpace;
+      apply(tex);
     };
 
-    const loadFallback = () => {
-      const iconUrl = LANG_ICON_MAP[(language || "").toLowerCase()];
-      if (iconUrl) {
-        loader.load(iconUrl, (tex) => {
-          tex.minFilter = THREE.LinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          current = tex;
-          setTexture(tex);
-          setIsFallback(true);
-        }, undefined, () => setTexture(null));
-      } else {
-        setTexture(null);
-      }
-    };
-
-    loader.load(url, applyTexture, undefined, () => {
-      loader.load(`/projects/${repoName}.jpg`, applyTexture, undefined, loadFallback);
+    const loader = new THREE.TextureLoader();
+    loader.load(`/projects/${name}.png`, apply, undefined, () => {
+      loader.load(`/projects/${name}.jpg`, apply, undefined, drawCover);
     });
 
-    return () => { current?.dispose(); };
-  }, [repoName, language]);
+    return () => {
+      gone = true;
+      current?.dispose();
+    };
+  }, [name, language, frameAspect]);
 
+  return texture;
+}
+
+function CardImage({ repoName, language }: { repoName: string; language?: string }) {
+  const texture = useProjectTexture(repoName, language, IMG_W / IMG_H);
   if (!texture) return null;
-
-  if (isFallback) {
-    return (
-      <mesh position={[0, 0.4, 0.07]}>
-        <planeGeometry args={[0.45, 0.45]} />
-        <meshBasicMaterial map={texture} toneMapped={false} transparent />
-      </mesh>
-    );
-  }
 
   return (
     <>
@@ -138,72 +126,27 @@ function CardImage({ repoName, language }: { repoName: string; language?: string
 }
 
 function CardImageVertical({ repoName, language }: { repoName: string; language?: string }) {
-  const [texture, setTexture] = useState<THREE.Texture | null>(null);
-  const [isFallback, setIsFallback] = useState(false);
-
-  useEffect(() => {
-    let current: THREE.Texture | null = null;
-    const loader = new THREE.TextureLoader();
-    const url = `/projects/${repoName}.png`;
-    const applyTexture = (tex: THREE.Texture) => {
-      tex.minFilter = THREE.LinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      const img = tex.image as HTMLImageElement;
-      const imgAspect = img.width / img.height;
-      const frameAspect = VIMG_W / VIMG_H;
-      if (imgAspect > frameAspect) {
-        const scale = frameAspect / imgAspect;
-        tex.offset.set((1 - scale) / 2, 0);
-        tex.repeat.set(scale, 1);
-      } else {
-        const scale = imgAspect / frameAspect;
-        tex.offset.set(0, (1 - scale) / 2);
-        tex.repeat.set(1, scale);
-      }
-      current = tex;
-      setTexture(tex);
-      setIsFallback(false);
-    };
-
-    const loadFallback = () => {
-      const iconUrl = LANG_ICON_MAP[(language || "").toLowerCase()];
-      if (iconUrl) {
-        loader.load(iconUrl, (tex) => {
-          tex.minFilter = THREE.LinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          current = tex;
-          setTexture(tex);
-          setIsFallback(true);
-        }, undefined, () => setTexture(null));
-      } else {
-        setTexture(null);
-      }
-    };
-
-    loader.load(url, applyTexture, undefined, () => {
-      loader.load(`/projects/${repoName}.jpg`, applyTexture, undefined, loadFallback);
-    });
-
-    return () => { current?.dispose(); };
-  }, [repoName, language]);
-
+  const texture = useProjectTexture(repoName, language, VIMG_W / VIMG_H);
   if (!texture) return null;
 
-  const imgX = -VCARD_W / 2 + 0.15 + VIMG_W / 2;
-
-  if (isFallback) {
-    return (
-      <mesh position={[imgX, 0, 0.06]}>
-        <planeGeometry args={[Math.min(VIMG_W, VIMG_H) * 0.65, Math.min(VIMG_W, VIMG_H) * 0.65]} />
-        <meshBasicMaterial map={texture} toneMapped={false} transparent />
-      </mesh>
-    );
-  }
-
   return (
-    <mesh position={[imgX, 0, 0.06]} geometry={vImgGeometry}>
+    <mesh position={[-VCARD_W / 2 + 0.15 + VIMG_W / 2, 0, 0.06]} geometry={vImgGeometry}>
       <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
+  );
+}
+
+// Marks a project that can be tried in the browser
+function DemoBadge({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      <mesh geometry={badgeGeometry}>
+        <meshBasicMaterial color="#c8f560" toneMapped={false} />
+      </mesh>
+      <Text position={[0, 0, 0.005]} fontSize={0.07} color="#0f1b2d" anchorX="center" anchorY="middle">
+        LIVE DEMO
+      </Text>
+    </group>
   );
 }
 
@@ -284,6 +227,7 @@ function ProjectCard({ project, index, total, rotation, onSelect, hoveredId, onH
         {String(index + 1).padStart(2, "0")}
       </Text>
       <CardImage repoName={project.title} language={project.tech[0]} />
+      {project.demo && <DemoBadge position={[CARD_W / 2 - 0.4, CARD_H / 2 - 0.18, 0.075]} />}
       <Text position={[0, -0.15, 0.07]} fontSize={0.14} maxWidth={CARD_W - 0.3} textAlign="center" color={textColor} anchorY="top">
         {displayTitle}
       </Text>
@@ -317,6 +261,7 @@ function ProjectCard({ project, index, total, rotation, onSelect, hoveredId, onH
       </RoundedBox>
 
       <CardImageVertical repoName={project.title} language={project.tech[0]} />
+      {project.demo && <DemoBadge position={[imgX, -VIMG_H / 2 + 0.12, 0.075]} />}
       <Text position={[textAreaLeft, VCARD_H / 2 - 0.12, 0.07]} fontSize={VFONT_NUM} color={project.color} anchorX="left" anchorY="top">
         {String(index + 1).padStart(2, "0")}
       </Text>

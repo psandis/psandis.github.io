@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ExternalLink, Github } from "lucide-react";
+import { projectCover } from "@/lib/cover";
 import { Project } from "@/types";
 
 interface ProjectModalProps {
@@ -70,8 +71,8 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   const img = e.currentTarget;
                   if (img.src.endsWith('.png')) {
                     img.src = `/projects/${project.title}.jpg`;
-                  } else {
-                    img.style.display = 'none';
+                  } else if (img.src.endsWith('.jpg')) {
+                    img.src = projectCover(project.title, project.tech[0]).toDataURL();
                   }
                 }}
               />
@@ -125,7 +126,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-body font-medium text-sm border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all duration-300"
                   >
                     <ExternalLink className="w-4 h-4" />
-                    Live Demo
+                    {project.demo ? "Live Demo" : "Website"}
                   </a>
                 )}
               </div>
