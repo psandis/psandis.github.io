@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ExternalLink, Github } from "lucide-react";
-import { projectCover } from "@/lib/cover";
+import { pictureUrl } from "@/lib/pictures";
 import { Project } from "@/types";
 
 interface ProjectModalProps {
@@ -64,17 +64,9 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
               {/* Thumbnail */}
               <img
-                src={`/projects/${project.title}.png`}
+                src={pictureUrl(project.title, project.tech[0])}
                 alt={project.title}
                 className="w-full h-40 object-cover rounded-lg mb-4 mt-2"
-                onError={(e) => {
-                  const img = e.currentTarget;
-                  if (img.src.endsWith('.png')) {
-                    img.src = `/projects/${project.title}.jpg`;
-                  } else if (img.src.endsWith('.jpg')) {
-                    img.src = projectCover(project.title, project.tech[0]).toDataURL();
-                  }
-                }}
               />
 
               {/* Title */}

@@ -1,13 +1,9 @@
-import { PointerEvent, useState } from "react";
-import { projectCover } from "@/lib/cover";
+import { PointerEvent } from "react";
+import { pictureUrl } from "@/lib/pictures";
 import { Project } from "@/types";
 
 export function ProjectImage({ project }: { project: Project }) {
-  const [step, setStep] = useState(0);
-  const source = step === 0 ? `/projects/${project.title}.png`
-    : step === 1 ? `/projects/${project.title}.jpg`
-      : projectCover(project.title, project.tech[0]).toDataURL();
-  return <img src={source} alt="" draggable={false} loading="lazy" onError={() => setStep((value) => Math.min(value + 1, 2))} />;
+  return <img src={pictureUrl(project.title, project.tech[0])} alt="" draggable={false} decoding="async" />;
 }
 
 // The card leans towards the pointer and a patch of light follows it
