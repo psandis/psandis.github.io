@@ -34,6 +34,7 @@ export default function FloatingHeader({ onTerminalOpen }: { onTerminalOpen?: ()
         <button type="button" onClick={onTerminalOpen} className="nav-terminal">
           <TerminalSquare aria-hidden="true" />
           Terminal
+          <kbd>{/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K"}</kbd>
         </button>
       </nav>
 

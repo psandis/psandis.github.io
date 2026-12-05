@@ -48,6 +48,23 @@ export default function Index() {
   const [view, setView] = useState<View>("orbit");
   const [tone, setTone] = useState("#2b3a67");
   const showTone = useCallback((project: Project) => setTone(project.color), []);
+  const closeTerminal = useCallback(() => setTerminalOpen(false), []);
+  const showProject = useCallback((project: Project) => {
+    setTerminalOpen(false);
+    setSelectedProject(project);
+  }, []);
+
+  // Command or Control with K opens the terminal from anywhere
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setTerminalOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -96,7 +113,7 @@ export default function Index() {
       </main>
 
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-      <TerminalModal open={terminalOpen} onClose={() => setTerminalOpen(false)} />
+      <TerminalModal open={terminalOpen} projects={projects} onClose={closeTerminal} onShow={showProject} />
       <Footer />
     </>
   );
