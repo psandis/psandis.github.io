@@ -3,7 +3,7 @@
 [![Deploy](https://img.shields.io/github/deployments/psandis/psandis.github.io/github-pages?label=deploy&style=flat-square)](https://psandis.github.io)
 [![Version](https://img.shields.io/badge/version-1.0.2-blue?style=flat-square)](https://github.com/psandis/psandis.github.io/releases)
 
-Personal portfolio site for Petri Sandholm, engineering leader with 25+ years of experience in telecom, banking, and large-scale platforms.
+Personal portfolio site for Petri Sandholm, engineering manager and builder in telecom, banking, and large-scale platforms.
 
 <p align="center">
   <img src="public/projects/psandis.github.io.png" alt="psandis.github.io" width="600">

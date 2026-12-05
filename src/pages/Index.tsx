@@ -98,8 +98,8 @@ export default function Index() {
       <main className="page" style={{ "--glow": view === "list" ? "#2b3a67" : tone } as React.CSSProperties}>
         <div className="intro">
           <div>
-            <h1>Things I build. <em>Try them.</em></h1>
-            <p>Engineering manager and builder, 25+ years in telecom, banking and cloud.</p>
+            <h1>I lead teams. <em>I never stopped building.</em></h1>
+            <p>Engineering manager and builder. Telecom, banking and cloud.</p>
           </div>
           <ViewSwitcher view={view} onChange={setView} />
         </div>

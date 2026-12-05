@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
 
 const SEEN = "intro-seen";
-const SHOWN_MS = 1900;
+const SHOWN_MS = 2300;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 const wanted = () => !sessionStorage.getItem(SEEN) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -30,9 +30,9 @@ export default function EntranceOverlay() {
     <AnimatePresence>
       {open && (
         <motion.div className="intro-curtain" onPointerDown={close} exit={{ y: "-100%" }} transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}>
-          <h2 aria-label="Things I build. Try them.">
+          <h2 aria-label="I lead teams. I never stopped building.">
             <span className="intro-line" aria-hidden="true">
-              {["Things", "I", "build."].map((word, index) => (
+              {["I", "lead", "teams."].map((word, index) => (
                 <span className="intro-clip" key={word}>
                   <motion.span initial={{ y: "110%", rotate: 6 }} animate={{ y: 0, rotate: 0 }} transition={{ delay: 0.1 + index * 0.13, duration: 0.7, ease: EASE }}>
                     {word}
@@ -43,7 +43,7 @@ export default function EntranceOverlay() {
             <span className="intro-line intro-invite" aria-hidden="true">
               <motion.span className="intro-wipe" initial={{ scaleX: 0, originX: 0 }} animate={{ scaleX: [0, 1, 1, 0], originX: [0, 0, 1, 1] }} transition={{ delay: 0.65, duration: 0.8, times: [0, 0.45, 0.55, 1], ease: "easeInOut" }} />
               <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05, duration: 0.01 }}>
-                Try them.
+                I never stopped building.
               </motion.span>
             </span>
           </h2>
