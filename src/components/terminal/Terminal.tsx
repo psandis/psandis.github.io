@@ -6,7 +6,7 @@ import { Project } from "@/types";
 import "./terminal.css";
 
 interface Line {
-  type: "input" | "output" | "error" | "accent";
+  type: "input" | "output" | "error" | "accent" | "skills";
   text: string;
   run?: string;
 }
@@ -32,6 +32,28 @@ const HELP = [
 const output = (...texts: string[]): Line[] => texts.map((text) => ({ type: "output", text }));
 const error = (text: string): Line => ({ type: "error", text });
 
+// The groups flow into as many columns as there is room for
+function Skills() {
+  return (
+    <div className="skills">
+      {content.skills.map((group) => (
+        <section key={group.title}>
+          <h3>{group.title}</h3>
+          {group.items.map((skill) => (
+            <div key={skill.name} className="skill" title={content.levels[skill.level - 1]}>
+              <span>{skill.name}</span>
+              <span className="skill-meter" role="img" aria-label={content.levels[skill.level - 1]}>
+                {content.levels.map((level, step) => <i key={level} className={step < skill.level ? "on" : ""} />)}
+              </span>
+            </div>
+          ))}
+        </section>
+      ))}
+      <p>{[...content.levels].reverse().map((level, index) => `${5 - index} ${level}`).join(" · ")}</p>
+    </div>
+  );
+}
+
 interface TerminalProps {
   projects: Project[];
   onClose: () => void;
@@ -51,8 +73,13 @@ export default function Terminal({ projects, onClose, onShow }: TerminalProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const names = projects.map((project) => project.title);
 
+  // A long answer is read from its start, a short one stays at the bottom
   useEffect(() => {
-    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+    const body = bodyRef.current;
+    if (!body) return;
+    const echoes = body.querySelectorAll<HTMLElement>(".term-echo");
+    const last = echoes[echoes.length - 1];
+    body.scrollTop = last ? Math.min(body.scrollHeight - body.clientHeight, last.offsetTop - body.offsetTop - 8) : body.scrollHeight;
   }, [lines]);
 
   // On a touch screen the keyboard would cover half the view, so it waits to be asked
@@ -68,7 +95,7 @@ export default function Terminal({ projects, onClose, onShow }: TerminalProps) {
     if (command === "ls") return output("about/  projects/  skills/  contact/");
     if (command === "whoami") return output(...content.who);
     if (command === "about") return output(...content.about);
-    if (command === "skills") return output(...content.skills);
+    if (command === "skills") return [{ type: "skills", text: "" }];
     if (command === "contact") return output(...content.contact);
     if (command === "date") return output(new Date().toLocaleString("en-US", { dateStyle: "full", timeStyle: "medium" }));
     if (command === "projects") return projects.length ? projectLines(projects, bodyRef.current?.clientWidth ?? 600).map((line) => ({ type: "output", ...line })) : [error("The projects have not loaded.")];
@@ -143,7 +170,9 @@ export default function Terminal({ projects, onClose, onShow }: TerminalProps) {
 
       <div className="term-body" ref={bodyRef} onClick={() => window.getSelection()?.toString() || inputRef.current?.focus()}>
         {lines.map((line, index) =>
-          line.run ? (
+          line.type === "skills" ? (
+            <Skills key={index} />
+          ) : line.run ? (
             <button key={index} type="button" className="term-line term-link" onClick={(event) => { event.stopPropagation(); run(line.run!); }}>{line.text}</button>
           ) : (
             <div key={index} className={`term-line term-${line.type === "input" ? "echo" : line.type}`}>{line.text || " "}</div>
