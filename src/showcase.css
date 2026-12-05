@@ -131,3 +131,14 @@
 @media (prefers-reduced-motion: reduce) {
   .tile, .tile-picture img, .grid-item, .tile-demo::before { animation: none; transition: none; transform: none; }
 }
+
+/* Opening */
+.intro-curtain { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; cursor: pointer; background: radial-gradient(80% 60% at 50% 40%, #2b3a67, #0b1020 75%); }
+.intro-curtain h2 { margin: 0; text-align: center; font-size: clamp(44px, 10vw, 150px); font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; text-transform: uppercase; color: #f4f5ff; }
+.intro-line { display: block; }
+.intro-clip { display: inline-block; overflow: hidden; padding: 0 0.06em 0.06em; vertical-align: top; }
+.intro-clip > span { display: inline-block; transform-origin: left bottom; }
+.intro-clip + .intro-clip { margin-left: 0.18em; }
+.intro-invite { position: relative; display: table; margin: 0.08em auto 0; padding: 0 0.1em; color: #d6ff3f; }
+.intro-wipe { position: absolute; inset: 0; z-index: 1; background: #d6ff3f; }
+.intro-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #d6ff3f; transform-origin: left; }
