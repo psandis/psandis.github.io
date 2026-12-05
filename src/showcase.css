@@ -111,7 +111,7 @@
 }
 @media (max-width: 600px) {
   .intro { padding-top: 10px; gap: 10px; }
-  .intro p { display: none; }
+  .intro p { margin-top: 4px; font-size: 13px; }
   .switcher { width: 100%; }
   .switcher button { flex: 1; }
   .slot { height: min(400px, 88%); }

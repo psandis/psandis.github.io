@@ -99,7 +99,7 @@ export default function Index() {
         <div className="intro">
           <div>
             <h1>I lead teams. <em>I never stopped building.</em></h1>
-            <p>Engineering manager and builder. Telecom, banking and cloud.</p>
+            <p>Things I build. Feel free to try them out.</p>
           </div>
           <ViewSwitcher view={view} onChange={setView} />
         </div>
