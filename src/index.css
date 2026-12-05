@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Manrope:wght@300;400;500;600;700&display=swap');
+@font-face { font-family: "Bricolage"; src: url("/fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "JetBrains"; src: url("/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
 @tailwind base;
 @tailwind components;
@@ -6,53 +7,32 @@
 
 @layer base {
   :root {
-    --background: 192 33% 98%;
-    --foreground: 215 25% 22%;
+    --background: 226 49% 8%;
+    --foreground: 235 100% 98%;
 
-    --card: 189 22% 90%;
-    --card-foreground: 215 25% 22%;
+    --card: 227 40% 15%;
+    --card-foreground: 235 100% 98%;
 
-    --primary: 189 20% 76%;
-    --primary-foreground: 215 25% 22%;
+    --primary: 74 100% 62%;
+    --primary-foreground: 226 49% 8%;
 
-    --secondary: 254 25% 93%;
-    --secondary-foreground: 215 25% 22%;
+    --secondary: 224 41% 29%;
+    --secondary-foreground: 235 100% 98%;
 
-    --muted: 189 15% 92%;
-    --muted-foreground: 210 12% 50%;
+    --muted: 227 35% 20%;
+    --muted-foreground: 230 38% 78%;
 
-    --border: 189 18% 82%;
-    --input: 189 18% 82%;
-    --ring: 189 20% 76%;
+    --border: 227 30% 28%;
+    --input: 227 30% 28%;
+    --ring: 74 100% 62%;
 
     --radius: 0.75rem;
 
-    --font-display: 'Syne', sans-serif;
-    --font-body: 'Manrope', sans-serif;
+    --font-display: "Bricolage", "Helvetica Neue", sans-serif;
+    --font-body: "Bricolage", "Helvetica Neue", sans-serif;
+    --font-mono: "JetBrains", ui-monospace, Menlo, monospace;
 
-    /* Scene colors -Nordic Frost palette (media.io) */
-    --scene-bg: #B8CFEA;
-    --scene-card: #DDECEF;
-    --scene-text: #FAFBFC;
-    --scene-text-muted: #E8ECF0;
-    --scene-light-primary: #A8C5D6;
-    --scene-light-secondary: #C5BFCF;
-    --scene-ground: #D6DFEB;
-    --scene-particle: #A8C5D6;
-
-    /* Card accent palette -soft muted tones (Nordic Frost) */
-    --accent-1: #7BA3B8;
-    --accent-2: #8EADB5;
-    --accent-3: #9B8EAD;
-    --accent-4: #7EA08A;
-    --accent-5: #8899AD;
-    --accent-6: #AD8E8E;
-    --accent-7: #6E9BAF;
-    --accent-8: #8A9E8A;
-
-    --gradient-accent: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
-    --shadow-neon: 0 0 20px hsl(var(--primary) / 0.15), 0 0 40px hsl(var(--secondary) / 0.08);
-    --shadow-card: 0 8px 32px hsl(0 0% 0% / 0.06);
+    --shadow-neon: 0 0 24px hsl(var(--primary) / 0.25);
   }
 }
 
@@ -109,23 +89,4 @@
   .neon-glow {
     box-shadow: var(--shadow-neon);
   }
-}
-
-@keyframes nav-glow {
-  0%, 100% { text-shadow: none; color: hsl(var(--foreground)); }
-  50% { text-shadow: 0 0 12px hsl(var(--primary) / 0.9), 0 0 4px hsl(var(--primary)); color: hsl(var(--primary)); }
-}
-
-.nav-pulse {
-  animation: nav-glow 7s ease-in-out infinite;
-}
-
-.nav-pulse:hover {
-  animation: none;
-  color: hsl(var(--foreground));
-  text-shadow: none;
-}
-
-.carousel-container {
-  touch-action: none;
 }

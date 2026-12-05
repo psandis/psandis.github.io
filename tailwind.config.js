@@ -4,8 +4,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ["'Syne'", "sans-serif"],
-        body: ["'Manrope'", "sans-serif"],
+        display: ["Bricolage", "sans-serif"],
+        body: ["Bricolage", "sans-serif"],
+        mono: ["JetBrains", "monospace"],
       },
       colors: {
         background: "hsl(var(--background))",

@@ -1,20 +1,17 @@
-import { useEffect, useState } from "react";
-import CarouselScene from "@/components/CarouselScene";
+import { useCallback, useEffect, useState } from "react";
 import EntranceOverlay from "@/components/EntranceOverlay";
 import FloatingHeader from "@/components/FloatingHeader";
 import ProjectModal from "@/components/ProjectModal";
-import BackgroundMarquee from "@/components/BackgroundMarquee";
+import ProjectList from "@/components/ProjectList";
+import Showcase from "@/components/Showcase";
+import ViewSwitcher, { View } from "@/components/ViewSwitcher";
 import Footer from "@/components/Footer";
 import TerminalModal from "@/components/terminal/TerminalModal";
 import { demoUrl, featuredFirst } from "@/lib/projects";
 import { GitHubRepo, Project } from "@/types";
 
-function getAccentColors(): string[] {
-  const style = getComputedStyle(document.documentElement);
-  return Array.from({ length: 8 }, (_, i) =>
-    style.getPropertyValue(`--accent-${i + 1}`).trim() || "#7BA3B8"
-  );
-}
+// One bright tone per card, taken in turn
+const TONES = ["#d6ff3f", "#5cf2e3", "#ff7ac3", "#ffa53d", "#8ab4ff", "#c4a7ff"];
 
 function repoToProject(repo: GitHubRepo): Project {
   const tech: string[] = [];
@@ -48,6 +45,9 @@ export default function Index() {
   const [error, setError] = useState("");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [view, setView] = useState<View>("orbit");
+  const [tone, setTone] = useState("#2b3a67");
+  const showTone = useCallback((project: Project) => setTone(project.color), []);
 
   useEffect(() => {
     const load = async () => {
@@ -58,10 +58,9 @@ export default function Index() {
         if (!res.ok) throw new Error("Unable to fetch repositories");
         const data: GitHubRepo[] = await res.json();
         const repos = Array.isArray(data) ? data : [];
-        const colors = getAccentColors();
         setProjects(featuredFirst(repos.map(repoToProject)).map((project, i) => ({
           ...project,
-          color: colors[i % colors.length],
+          color: TONES[i % TONES.length],
         })));
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : "Something went wrong");
@@ -72,31 +71,29 @@ export default function Index() {
     load();
   }, []);
 
+  const ready = !loading && !error && projects.length > 0;
+
   return (
     <>
-      <BackgroundMarquee />
       <EntranceOverlay />
       <FloatingHeader onTerminalOpen={() => setTerminalOpen(true)} />
 
-      {loading && (
-        <div className="fixed inset-0 z-20 flex items-center justify-center">
-          <div className="font-body text-muted-foreground text-sm animate-pulse">
-            Loading projects…
+      <main className="page" style={{ "--glow": view === "list" ? "#2b3a67" : tone } as React.CSSProperties}>
+        <div className="intro">
+          <div>
+            <h1>Things I build. <em>Try them.</em></h1>
+            <p>Engineering manager and builder, 25+ years in telecom, banking and cloud.</p>
           </div>
+          <ViewSwitcher view={view} onChange={setView} />
         </div>
-      )}
 
-      {error && (
-        <div className="fixed inset-0 z-20 flex items-center justify-center">
-          <div className="font-body text-red-400 text-sm">
-            Failed to load projects. {error}
-          </div>
-        </div>
-      )}
-
-      {!loading && !error && projects.length > 0 && (
-        <CarouselScene projects={projects} selectedProjectId={selectedProject?.id ?? null} onSelectProject={setSelectedProject} />
-      )}
+        {loading && <p className="m-auto text-muted-foreground animate-pulse">Loading projects…</p>}
+        {error && <p className="m-auto text-red-300">Failed to load projects. {error}</p>}
+        {ready && view !== "list" && (
+          <Showcase key={view} projects={projects} stack={view === "stack"} paused={Boolean(selectedProject) || terminalOpen} onSelect={setSelectedProject} onActive={showTone} />
+        )}
+        {ready && view === "list" && <ProjectList projects={projects} onSelect={setSelectedProject} />}
+      </main>
 
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
       <TerminalModal open={terminalOpen} onClose={() => setTerminalOpen(false)} />
