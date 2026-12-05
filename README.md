@@ -11,60 +11,81 @@ Personal portfolio site for Petri Sandholm, engineering leader with 25+ years of
 
 ## What It Is
 
-An interactive 3D portfolio built with React Three Fiber. Projects are fetched live from the GitHub API and displayed as cards in a rotating 3D carousel. Clicking a card opens a detail modal. A cyberpunk-styled terminal is accessible from the header.
+An interactive portfolio. Projects are fetched live from the GitHub API and shown as cards that can be browsed in three views. A built-in terminal offers a keyboard way around the same projects.
 
 ## Tech Stack
 
-- React 18 + TypeScript
+- React 19 + TypeScript
 - Vite
-- Three.js / React Three Fiber + Drei (3D carousel)
+- CSS 3D transforms for the card views
 - Framer Motion (animations)
 - Tailwind CSS
 - Lucide React (icons)
 - GitHub API (live project data)
+- Bricolage Grotesque and JetBrains Mono, served from the site itself
 
 ## Features
 
-- Interactive 3D project carousel with horizontal and vertical modes, auto-rotation, drag, and scroll
-- Project screenshots on cards with back-of-card mirror reflection
+- Three views: `Orbit` and `Stack` glide with drag, flick, wheel and arrow keys, `List` shows everything with a search
+- Cards that lean towards the pointer, with a glow in the project's colour
+- Chosen projects first, set in `src/data/featured.json`
+- A badge and a direct link on projects that can be tried in the browser
 - A cover drawn from the name for projects without a screenshot
-- Chosen projects shown first, in the carousel and in the terminal, set in `src/data/featured.json`
-- A badge on projects that can be tried in the browser
-- Project detail modal with thumbnail, tech stack, and links
-- Cyberpunk terminal with commands: `about`, `projects`, `skills`, `contact`, `tmux`
-- tmux-style split pane mode with live system stats and project feed
-- Responsive header with hamburger menu on mobile
-- Animated entrance overlay, background marquee, and floating header
-- Nordic Frost color theme
+- A terminal, opened with `Cmd+K` or `Ctrl+K`, with Tab completion and history
+- An opening animation that any click or key passes
+- Layouts for computers, tablets and phones, and less motion when the device asks for it
+
+## Terminal Commands
+
+| Command | Does |
+| --- | --- |
+| `projects` | Lists all projects, chosen ones first. A line can be clicked |
+| `open <name>` | Shows a project, for example `open runbook` |
+| `demo <name>` | Opens its live demo |
+| `info <name>` | Describes it in the terminal |
+| `about`, `whoami`, `skills`, `contact` | About the author |
+| `resume`, `open github`, `open linkedin` | Opens the page |
+| `help`, `ls`, `date`, `clear`, `exit` | The usual |
+
+## Configuration
+
+| File | Holds |
+| --- | --- |
+| `src/data/featured.json` | Which projects are shown first |
+| `src/data/terminal.json` | The texts and skills the terminal shows, and the links |
+| `public/projects/<repository>.png` | The screenshot of a project. The list is read when the site is built |
+
+## Storage
+
+The site stores nothing in the browser. Project data comes from the public GitHub API, which limits how often one address may ask.
 
 ## File Structure
 
 ```
 psandis.github.io/
 ├── public/
+│   ├── fonts/               Fonts and their licenses
+│   ├── projects/            Project screenshots
 │   ├── favicon.png
-│   ├── ps-logo.png
-│   ├── icons/               Language icons
-│   └── projects/            Project screenshot thumbnails
+│   └── ps-logo.png
 ├── src/
-│   ├── data/                Which projects are shown first
-│   ├── lib/                 Project ordering and generated covers
 │   ├── components/
-│   │   ├── CarouselScene.tsx    3D carousel with cards
+│   │   ├── Showcase.tsx         Orbit and Stack views
+│   │   ├── ProjectList.tsx      List view
+│   │   ├── ProjectTile.tsx      One project card
+│   │   ├── ProjectModal.tsx     Project details
+│   │   ├── ViewSwitcher.tsx
 │   │   ├── FloatingHeader.tsx   Top navigation
-│   │   ├── ProjectModal.tsx     Project detail popup
-│   │   ├── BackgroundMarquee.tsx
-│   │   ├── EntranceOverlay.tsx
+│   │   ├── EntranceOverlay.tsx  Opening animation
 │   │   ├── Footer.tsx
 │   │   └── terminal/
-│   │       ├── Terminal.tsx     Interactive terminal emulator
-│   │       └── TerminalModal.tsx
-│   ├── pages/
-│   │   └── Index.tsx            Main page, fetches GitHub repos
-│   ├── types.ts
-│   └── index.css
+│   ├── data/                Chosen projects and terminal texts
+│   ├── lib/                 Ordering, search, pictures and covers
+│   ├── pages/Index.tsx      Main page, fetches the repositories
+│   ├── index.css            Colours and fonts
+│   └── showcase.css         Header, cards and views
 ├── .github/workflows/
-│   └── deploy.yml               GitHub Pages deployment
+│   └── deploy.yml           GitHub Pages deployment
 └── index.html
 ```
 
@@ -94,6 +115,10 @@ Build:
 ```bash
 npm run build
 ```
+
+## Credits
+
+[Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) are under the SIL Open Font License, see [public/fonts/](public/fonts/).
 
 ## License
 
