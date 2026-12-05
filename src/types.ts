@@ -20,4 +20,5 @@ export interface Project {
   demo: string | null;
   color: string;
   updatedAt: string;
+  pinned?: boolean;
 }

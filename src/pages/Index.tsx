@@ -7,7 +7,8 @@ import Showcase, { Spin } from "@/components/Showcase";
 import ViewSwitcher, { View } from "@/components/ViewSwitcher";
 import Footer from "@/components/Footer";
 import TerminalModal, { Dock } from "@/components/terminal/TerminalModal";
-import { chosenProjects, demoUrl, featuredFirst, pickForShuffle } from "@/lib/projects";
+import { demoUrl, latestProjects, newestFirst, pickForShuffle } from "@/lib/projects";
+import tour from "@/data/tour.json";
 import Tour from "@/components/Tour";
 import { AnimatePresence } from "framer-motion";
 import { Dices, Play } from "lucide-react";
@@ -20,7 +21,7 @@ function repoToProject(repo: GitHubRepo): Project {
   const tech: string[] = [];
   if (repo.language) tech.push(repo.language);
   if (repo.topics) {
-    repo.topics.slice(0, 5).forEach((t) => {
+    repo.topics.filter((t) => t !== tour.pinTopic).slice(0, 5).forEach((t) => {
       if (t.toLowerCase() !== (repo.language || "").toLowerCase()) {
         tech.push(t);
       }
@@ -39,6 +40,7 @@ function repoToProject(repo: GitHubRepo): Project {
     demo: demoUrl(repo.name, homepage),
     color: "", // filled after mount from CSS vars
     updatedAt: repo.pushed_at,
+    pinned: repo.topics?.includes(tour.pinTopic),
   };
 }
 
@@ -123,12 +125,12 @@ export default function Index() {
     const load = async () => {
       try {
         const res = await fetch(
-          "https://api.github.com/users/psandis/repos?sort=updated&per_page=100"
+          "https://api.github.com/users/psandis/repos?sort=pushed&per_page=100"
         );
         if (!res.ok) throw new Error("Unable to fetch repositories");
         const data: GitHubRepo[] = await res.json();
         const repos = Array.isArray(data) ? data : [];
-        setProjects(featuredFirst(repos.map(repoToProject)).map((project, i) => ({
+        setProjects(newestFirst(repos.map(repoToProject)).map((project, i) => ({
           ...project,
           color: TONES[i % TONES.length],
         })));
@@ -171,7 +173,7 @@ export default function Index() {
       </main>
 
       <AnimatePresence>
-        {touring && <Tour projects={chosenProjects(projects)} onClose={closeTour} onShow={(project) => { setTouring(false); setSelectedProject(project); }} />}
+        {touring && <Tour projects={latestProjects(projects)} onClose={closeTour} onShow={(project) => { setTouring(false); setSelectedProject(project); }} />}
       </AnimatePresence>
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
       <TerminalModal open={terminalOpen} projects={projects} onClose={closeTerminal} onShow={showProject} onTour={startTour} onShuffle={shuffleFromTerminal} onView={showView} dock={dock} onDock={setDock} />

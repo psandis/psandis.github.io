@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ExternalLink, Github } from "lucide-react";
-import { pictureUrl } from "@/lib/pictures";
+import Picture from "@/components/Picture";
 import { Project } from "@/types";
 
 interface ProjectModalProps {
@@ -63,8 +63,8 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               </button>
 
               {/* Thumbnail */}
-              <img
-                src={pictureUrl(project.title, project.tech[0])}
+              <Picture
+                project={project}
                 alt={project.title}
                 className="w-full h-40 object-cover rounded-lg mb-4 mt-2"
               />

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Pause, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import tour from "@/data/tour.json";
-import { pictureUrl, slideUrl } from "@/lib/pictures";
+import Picture from "@/components/Picture";
 import { Project } from "@/types";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -85,9 +85,9 @@ export default function Tour({ projects, onClose, onShow }: TourProps) {
             {project ? (
               <>
                 <div className="tour-picture">
-                  <img
-                    src={slideUrl(project.title, project.tech[0])}
-                    alt=""
+                  <Picture
+                    project={project}
+                    wide
                     draggable={false}
                     // The frame takes the picture's own shape, so nothing is cut off
                     onLoad={(event) => { event.currentTarget.parentElement!.style.aspectRatio = `${event.currentTarget.naturalWidth} / ${event.currentTarget.naturalHeight}`; }}
@@ -111,7 +111,7 @@ export default function Tour({ projects, onClose, onShow }: TourProps) {
                 <motion.div className="tour-choices" {...rise(1)}>
                   {projects.map((item) => (
                     <button key={item.id} type="button" onClick={() => onShow(item)}>
-                      <img src={pictureUrl(item.title, item.tech[0])} alt="" />
+                      <Picture project={item} />
                       <span>{item.title}</span>
                     </button>
                   ))}

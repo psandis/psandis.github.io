@@ -1,9 +1,9 @@
 import { PointerEvent } from "react";
-import { pictureUrl } from "@/lib/pictures";
+import Picture from "@/components/Picture";
 import { Project } from "@/types";
 
 export function ProjectImage({ project }: { project: Project }) {
-  return <img src={pictureUrl(project.title, project.tech[0])} alt="" draggable={false} decoding="async" />;
+  return <Picture project={project} draggable={false} decoding="async" loading="lazy" />;
 }
 
 // The card leans towards the pointer and a patch of light follows it

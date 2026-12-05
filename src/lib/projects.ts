@@ -1,7 +1,9 @@
-import featured from "@/data/featured.json";
+import tour from "@/data/tour.json";
 import { Project } from "@/types";
 
 const SITE = "https://psandis.github.io/";
+// This site and the profile page: they change often and are not projects to show off
+const OWN_PAGES = ["psandis.github.io", "psandis"];
 
 // The address where a project can be tried in the browser, or null. A link to its code or
 // package page is not a demo, and neither is this site itself.
@@ -10,16 +12,25 @@ export function demoUrl(name: string, homepage: string | null): string | null {
   return /^https?:\/\/(www\.)?(github\.com|npmjs\.com)\//.test(homepage) ? null : homepage;
 }
 
-// The chosen projects first, in their order, then the rest as they came
-export function featuredFirst(projects: Project[]): Project[] {
-  return [...projects].sort((a, b) => featuredRank(a.title) - featuredRank(b.title));
+const isOwnPage = (project: Project) => OWN_PAGES.includes(project.title);
+
+// The project that GitHub has most recently received work for comes first. Nothing is listed
+// by hand: the order follows the repositories. One that has the pinning topic on GitHub is
+// placed before the others.
+export function newestFirst(projects: Project[]): Project[] {
+  return [...projects].sort(
+    (a, b) =>
+      Number(isOwnPage(a)) - Number(isOwnPage(b)) ||
+      Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
+      b.updatedAt.localeCompare(a.updatedAt),
+  );
 }
 
-// The place of a chosen project, or a number after them all
-export function featuredRank(name: string): number {
-  const position = featured.indexOf(name);
-  return position === -1 ? featured.length : position;
-}
+// The newest few, for the tour and the top of the terminal's list
+export const latestProjects = (projects: Project[]) =>
+  newestFirst(projects)
+    .filter((project) => !isOwnPage(project))
+    .slice(0, tour.latest);
 
 export const isSite = (url: string) => url.startsWith(SITE);
 
@@ -34,7 +45,7 @@ export interface TerminalLine {
   run?: string;
 }
 
-// The terminal's list: the chosen projects first, one line each. A description is added,
+// The terminal's list: the newest projects first, one line each. A description is added,
 // cut to fit, only when the window is wide enough for it.
 export function projectLines(projects: Project[], width: number): TerminalLine[] {
   const room = Math.floor((width - 48) / CHARACTER_PIXELS) - FIXED_COLUMNS;
@@ -43,26 +54,25 @@ export function projectLines(projects: Project[], width: number): TerminalLine[]
     const text = room >= 14 ? `${start}  ${cut(project.description, room)}` : start.trimEnd();
     return { text, run: `open ${project.title}` };
   };
-  const chosen = projects.filter((project) => featuredRank(project.title) < featured.length);
-  const others = projects.filter((project) => !chosen.includes(project));
+  const latest = latestProjects(projects);
+  const others = projects.filter((project) => !latest.includes(project));
   const demos = projects.filter((project) => project.demo).length;
   return [
-    { text: "Featured:" }, ...chosen.map(line), { text: "" },
+    { text: "Latest:" }, ...latest.map(line), { text: "" },
     { text: "More:" }, ...others.map(line), { text: "" },
     { text: `  ${projects.length} projects, ${demos} with a live demo. Click one, or type open <name>.` },
   ];
 }
 
-// A random project for the shuffle. The chosen ones are in sight already, so it picks
+// A random project for the shuffle. The newest ones are in sight already, so it picks
 // among the others when there are any. Returns its place in the list, or -1.
 export function pickForShuffle(projects: Project[], random = Math.random): number {
-  const others = projects.map((project, index) => ({ project, index })).filter(({ project }) => featuredRank(project.title) >= featured.length);
-  const pool = others.length ? others : projects.map((project, index) => ({ project, index }));
+  const latest = latestProjects(projects);
+  const all = projects.map((project, index) => ({ project, index }));
+  const others = all.filter(({ project }) => !latest.includes(project));
+  const pool = others.length ? others : all;
   return pool.length ? pool[Math.floor(random() * pool.length)].index : -1;
 }
-
-// The chosen projects, for the tour
-export const chosenProjects = (projects: Project[]) => projects.filter((project) => featuredRank(project.title) < featured.length);
 
 // An exact name, or the only project that starts with or contains what was typed
 export function findProject(projects: Project[], typed: string): Project | null {

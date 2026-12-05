@@ -28,12 +28,13 @@ An interactive portfolio. Projects are fetched live from the GitHub API and show
 
 - Three views: `Orbit` and `Stack` glide with drag, flick, wheel and arrow keys, `List` shows everything with a search
 - Cards that lean towards the pointer, with a glow in the project's colour
-- Chosen projects first, set in `src/data/featured.json`
+- The most recently pushed repository first, straight from GitHub. This site and the profile page are placed last
+- To keep a repository on top, give it the topic `featured` on GitHub
 - A badge and a direct link on projects that can be tried in the browser
-- A slideshow of the chosen projects, from `Play tour` or the terminal command `tour`
-- `Shuffle` spins the cards and stops on a project outside the chosen ones
+- A slideshow of the newest projects, from `Play tour` or the terminal command `tour`
+- `Shuffle` spins the cards and stops on a project outside the newest ones
 - On a wide screen the terminal can be docked to the right or the bottom
-- A cover drawn from the name for projects without a screenshot
+- Pictures from the repository itself, and a cover drawn from the name when there is none
 - A terminal, opened with `Cmd+K` or `Ctrl+K`, with Tab completion and history
 - An opening animation that any click or key passes
 - Layouts for computers, tablets and phones, and less motion when the device asks for it
@@ -42,10 +43,10 @@ An interactive portfolio. Projects are fetched live from the GitHub API and show
 
 | Command | Does |
 | --- | --- |
-| `tour` | Plays a slideshow of the chosen projects |
+| `tour` | Plays a slideshow of the newest projects |
 | `shuffle` | Spins the cards to a random project |
 | `view <name>` | Switches to `orbit`, `stack` or `list` |
-| `projects` | Lists all projects, chosen ones first. A line can be clicked |
+| `projects` | Lists all projects, newest first. A line can be clicked |
 | `open <name>` | Shows a project, for example `open runbook` |
 | `demo <name>` | Opens its live demo |
 | `info <name>` | Describes it in the terminal |
@@ -57,10 +58,10 @@ An interactive portfolio. Projects are fetched live from the GitHub API and show
 
 | File | Holds |
 | --- | --- |
-| `src/data/featured.json` | Which projects are shown first |
 | `src/data/terminal.json` | The texts and skills the terminal shows, and the links |
-| `src/data/tour.json` | Seconds per slide and own words for a project |
-| `public/projects/<repository>.png` | The screenshot of a project. The list is read when the site is built |
+| `src/data/tour.json` | How many of the newest projects the tour shows, seconds per slide and own words for a project |
+| `assets/screenshot.png` in a repository | The picture of that project, taken straight from GitHub |
+| `public/projects/<repository>.png` | A picture on this site, used before the repository's own. The list is read when the site is built |
 | `public/slides/<repository>.jpg` | A large picture for the slideshow, about 1500 pixels wide |
 
 ## Storage
@@ -88,7 +89,7 @@ psandis.github.io/
 │   │   ├── EntranceOverlay.tsx  Opening animation
 │   │   ├── Footer.tsx
 │   │   └── terminal/
-│   ├── data/                Chosen projects and terminal texts
+│   ├── data/                Tour and terminal texts
 │   ├── lib/                 Ordering, search, pictures and covers
 │   ├── pages/Index.tsx      Main page, fetches the repositories
 │   ├── index.css            Colours and fonts
