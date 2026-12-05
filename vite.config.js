@@ -8,6 +8,7 @@ export default defineConfig({
   // The screenshots that exist, so the page never has to guess and fail
   define: {
     __PICTURES__: JSON.stringify(readdirSync(path.resolve(__dirname, 'public/projects'))),
+    __SLIDES__: JSON.stringify(readdirSync(path.resolve(__dirname, 'public/slides'))),
   },
   resolve: {
     alias: {

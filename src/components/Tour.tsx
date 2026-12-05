@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Pause, Play, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import tour from "@/data/tour.json";
-import { pictureUrl } from "@/lib/pictures";
+import { pictureUrl, slideUrl } from "@/lib/pictures";
 import { Project } from "@/types";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -85,7 +85,13 @@ export default function Tour({ projects, onClose, onShow }: TourProps) {
             {project ? (
               <>
                 <div className="tour-picture">
-                  <img src={pictureUrl(project.title, project.tech[0])} alt="" draggable={false} />
+                  <img
+                    src={slideUrl(project.title, project.tech[0])}
+                    alt=""
+                    draggable={false}
+                    // The frame takes the picture's own shape, so nothing is cut off
+                    onLoad={(event) => { event.currentTarget.parentElement!.style.aspectRatio = `${event.currentTarget.naturalWidth} / ${event.currentTarget.naturalHeight}`; }}
+                  />
                 </div>
                 <div className="tour-words">
                   <motion.span className="tour-number" {...rise(0)}>{String(index + 1).padStart(2, "0")} / {String(last).padStart(2, "0")}</motion.span>

@@ -57,6 +57,7 @@ An interactive portfolio. Projects are fetched live from the GitHub API and show
 | `src/data/terminal.json` | The texts and skills the terminal shows, and the links |
 | `src/data/tour.json` | Seconds per slide and own words for a project |
 | `public/projects/<repository>.png` | The screenshot of a project. The list is read when the site is built |
+| `public/slides/<repository>.jpg` | A large picture for the slideshow, about 1500 pixels wide |
 
 ## Storage
 
@@ -69,6 +70,7 @@ psandis.github.io/
 ├── public/
 │   ├── fonts/               Fonts and their licenses
 │   ├── projects/            Project screenshots
+│   ├── slides/              Large pictures for the slideshow
 │   ├── favicon.png
 │   └── ps-logo.png
 ├── src/
