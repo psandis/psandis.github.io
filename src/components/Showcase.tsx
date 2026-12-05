@@ -6,6 +6,12 @@ import { Project } from "@/types";
 const VISIBLE = 5;
 const IDLE_MS = 8000;
 const AUTO_MS = 3600;
+const SPIN_MS = 3200;
+
+export interface Spin {
+  id: number;
+  index: number;
+}
 
 interface ShowcaseProps {
   projects: Project[];
@@ -13,13 +19,16 @@ interface ShowcaseProps {
   paused: boolean;
   onSelect: (project: Project) => void;
   onActive: (project: Project) => void;
+  // A request to spin the cards like a wheel and stop on one of them
+  spin?: Spin | null;
+  onSpun?: () => void;
 }
 
 const modulo = (value: number, length: number) => ((value % length) + length) % length;
 
 // Cards on a curve, sideways or as a stack. The position is a fraction, so that dragging
 // and gliding are smooth, and it settles on whole cards.
-export default function Showcase({ projects, stack, paused, onSelect, onActive }: ShowcaseProps) {
+export default function Showcase({ projects, stack, paused, onSelect, onActive, spin, onSpun }: ShowcaseProps) {
   const count = projects.length;
   const reduced = useRef(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const position = useRef(reduced.current ? 0 : -5);
@@ -28,11 +37,13 @@ export default function Showcase({ projects, stack, paused, onSelect, onActive }
   const moved = useRef(false);
   const touched = useRef(0);
   const wheel = useRef(0);
+  const wheeling = useRef<{ from: number; to: number; began: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [, setFrame] = useState(0);
   const active = modulo(Math.round(position.current), count);
 
   const go = useCallback((step: number) => {
+    wheeling.current = null;
     touched.current = performance.now();
     target.current = Math.round(target.current) + step;
   }, []);
@@ -50,7 +61,19 @@ export default function Showcase({ projects, stack, paused, onSelect, onActive }
         automatic = now;
         target.current = Math.round(target.current) + 1;
       }
-      if (!drag.current) {
+      if (wheeling.current) {
+        const { from, to, began } = wheeling.current;
+        const done = reduced.current ? 1 : Math.max(0, Math.min(1, (now - began) / SPIN_MS));
+        // Fast at first, then slower and slower
+        position.current = from + (to - from) * (1 - (1 - done) ** 4);
+        setFrame((value) => value + 1);
+        if (done === 1) {
+          wheeling.current = null;
+          target.current = to;
+          touched.current = now;
+          onSpun?.();
+        }
+      } else if (!drag.current) {
         const next = position.current + (target.current - position.current) * (reduced.current ? 1 : 1 - Math.exp(-seconds * 7));
         if (Math.abs(next - position.current) > 0.0004) {
           position.current = next;
@@ -61,13 +84,23 @@ export default function Showcase({ projects, stack, paused, onSelect, onActive }
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [paused]);
+  }, [paused, onSpun]);
+
+  useEffect(() => {
+    if (!spin) return;
+    // At least one whole round before stopping on the chosen card
+    const from = position.current;
+    const start = Math.round(from) + count;
+    wheeling.current = { from, to: start + modulo(spin.index - start, count), began: performance.now() };
+  }, [spin, count]);
 
   useEffect(() => onActive(projects[active]), [active, projects, onActive]);
 
   useEffect(() => {
     if (paused) return;
     const keys = (event: KeyboardEvent) => {
+      // The arrows belong to a text field while one is being typed in
+      if (event.target instanceof HTMLInputElement) return;
       if (event.key === (stack ? "ArrowDown" : "ArrowRight")) go(1);
       if (event.key === (stack ? "ArrowUp" : "ArrowLeft")) go(-1);
     };
@@ -83,6 +116,7 @@ export default function Showcase({ projects, stack, paused, onSelect, onActive }
 
   const pointerDown = (event: React.PointerEvent) => {
     const start = stack ? event.clientY : event.clientX;
+    wheeling.current = null;
     drag.current = { start, from: position.current, last: start, time: performance.now(), speed: 0 };
     moved.current = false;
     touched.current = performance.now();

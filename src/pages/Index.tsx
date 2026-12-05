@@ -1,16 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import EntranceOverlay from "@/components/EntranceOverlay";
 import FloatingHeader from "@/components/FloatingHeader";
 import ProjectModal from "@/components/ProjectModal";
 import ProjectList from "@/components/ProjectList";
-import Showcase from "@/components/Showcase";
+import Showcase, { Spin } from "@/components/Showcase";
 import ViewSwitcher, { View } from "@/components/ViewSwitcher";
 import Footer from "@/components/Footer";
-import TerminalModal from "@/components/terminal/TerminalModal";
-import { chosenProjects, demoUrl, featuredFirst } from "@/lib/projects";
+import TerminalModal, { Dock } from "@/components/terminal/TerminalModal";
+import { chosenProjects, demoUrl, featuredFirst, pickForShuffle } from "@/lib/projects";
 import Tour from "@/components/Tour";
 import { AnimatePresence } from "framer-motion";
-import { Play } from "lucide-react";
+import { Dices, Play } from "lucide-react";
 import { GitHubRepo, Project } from "@/types";
 
 // One bright tone per card, taken in turn
@@ -58,6 +58,50 @@ export default function Index() {
     setTerminalOpen(false);
     setTouring(true);
   }, []);
+  const [dock, setDock] = useState<Dock>("center");
+  const [spin, setSpin] = useState<Spin | null>(null);
+  const landing = useRef<{ project: Project; done: (project: Project) => void } | null>(null);
+
+  // Small screens have no room beside the cards, so the terminal steps aside there
+  const makeRoom = useCallback(() => {
+    if (!window.matchMedia("(min-width: 901px)").matches) setTerminalOpen(false);
+    else setDock((current) => (current === "center" ? "right" : current));
+  }, []);
+
+  const showView = useCallback((name: View) => {
+    makeRoom();
+    setView(name);
+  }, [makeRoom]);
+
+  const shuffle = useCallback(() => {
+    const index = pickForShuffle(projects);
+    if (index < 0) return Promise.reject(new Error("no projects"));
+    setView((current) => (current === "list" ? "orbit" : current));
+    setSpin({ id: Date.now(), index });
+    return new Promise<Project>((done) => { landing.current = { project: projects[index], done }; });
+  }, [projects]);
+
+  const shuffleFromTerminal = useCallback(() => {
+    makeRoom();
+    return shuffle();
+  }, [makeRoom, shuffle]);
+
+  const spun = useCallback(() => {
+    setSpin(null);
+    landing.current?.done(landing.current.project);
+    landing.current = null;
+  }, []);
+
+  // The list has no wheel: a spin that was under way ends at once
+  useEffect(() => {
+    if (view === "list" && spin) spun();
+  }, [view, spin, spun]);
+
+  // The page narrows or shortens beside a docked terminal
+  useEffect(() => {
+    document.documentElement.dataset.dock = terminalOpen ? dock : "center";
+  }, [terminalOpen, dock]);
+
   const showProject = useCallback((project: Project) => {
     setTerminalOpen(false);
     setSelectedProject(project);
@@ -113,6 +157,7 @@ export default function Index() {
           </div>
           <div className="intro-tools">
             <button type="button" className="play-tour" onClick={startTour} disabled={!ready} aria-label="Play tour"><Play /><span>Play tour</span></button>
+            <button type="button" className="play-tour shuffle" onClick={() => { shuffle().catch(() => {}); }} disabled={!ready || Boolean(spin)} aria-label="Shuffle"><Dices /><span>Shuffle</span></button>
             <ViewSwitcher view={view} onChange={setView} />
           </div>
         </div>
@@ -120,7 +165,7 @@ export default function Index() {
         {loading && <p className="m-auto text-muted-foreground animate-pulse">Loading projects…</p>}
         {error && <p className="m-auto text-red-300">Failed to load projects. {error}</p>}
         {ready && view !== "list" && (
-          <Showcase key={view} projects={projects} stack={view === "stack"} paused={Boolean(selectedProject) || terminalOpen || touring} onSelect={setSelectedProject} onActive={showTone} />
+          <Showcase key={view} projects={projects} stack={view === "stack"} paused={Boolean(selectedProject) || terminalOpen || touring} onSelect={setSelectedProject} onActive={showTone} spin={spin} onSpun={spun} />
         )}
         {ready && view === "list" && <ProjectList projects={projects} onSelect={setSelectedProject} />}
       </main>
@@ -129,7 +174,7 @@ export default function Index() {
         {touring && <Tour projects={chosenProjects(projects)} onClose={closeTour} onShow={(project) => { setTouring(false); setSelectedProject(project); }} />}
       </AnimatePresence>
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-      <TerminalModal open={terminalOpen} projects={projects} onClose={closeTerminal} onShow={showProject} onTour={startTour} />
+      <TerminalModal open={terminalOpen} projects={projects} onClose={closeTerminal} onShow={showProject} onTour={startTour} onShuffle={shuffleFromTerminal} onView={showView} dock={dock} onDock={setDock} />
       <Footer />
     </>
   );

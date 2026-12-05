@@ -31,6 +31,8 @@ An interactive portfolio. Projects are fetched live from the GitHub API and show
 - Chosen projects first, set in `src/data/featured.json`
 - A badge and a direct link on projects that can be tried in the browser
 - A slideshow of the chosen projects, from `Play tour` or the terminal command `tour`
+- `Shuffle` spins the cards and stops on a project outside the chosen ones
+- On a wide screen the terminal can be docked to the right or the bottom
 - A cover drawn from the name for projects without a screenshot
 - A terminal, opened with `Cmd+K` or `Ctrl+K`, with Tab completion and history
 - An opening animation that any click or key passes
@@ -41,6 +43,8 @@ An interactive portfolio. Projects are fetched live from the GitHub API and show
 | Command | Does |
 | --- | --- |
 | `tour` | Plays a slideshow of the chosen projects |
+| `shuffle` | Spins the cards to a random project |
+| `view <name>` | Switches to `orbit`, `stack` or `list` |
 | `projects` | Lists all projects, chosen ones first. A line can be clicked |
 | `open <name>` | Shows a project, for example `open runbook` |
 | `demo <name>` | Opens its live demo |

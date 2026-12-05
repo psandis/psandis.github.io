@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Maximize2, Minimize2, X } from "lucide-react";
+import { Maximize2, Minimize2, PanelBottom, PanelRight, Square, X } from "lucide-react";
 import content from "@/data/terminal.json";
 import { complete, findProject, projectLines } from "@/lib/projects";
+import { VIEWS, View } from "@/components/ViewSwitcher";
 import { Project } from "@/types";
+import type { Dock, TerminalActions } from "./TerminalModal";
 import "./terminal.css";
 
 interface Line {
@@ -12,10 +14,12 @@ interface Line {
 }
 
 const PROMPT = "visitor@ps ~ $";
-const SHORTCUTS = ["tour", "projects", "about", "skills", "contact", "help"];
-const COMMANDS = ["about", "clear", "contact", "date", "demo", "exit", "help", "info", "ls", "open", "projects", "resume", "skills", "tour", "whoami"];
+const SHORTCUTS = ["tour", "shuffle", "projects", "about", "skills", "contact", "help"];
+const COMMANDS = ["about", "clear", "contact", "date", "demo", "exit", "help", "info", "ls", "open", "projects", "resume", "shuffle", "skills", "tour", "view", "whoami"];
 const HELP = [
   "  tour            A slideshow of the chosen projects",
+  "  shuffle         Spin the cards and stop on a random project",
+  "  view <name>     orbit, stack or list",
   "  projects        All projects, chosen ones first",
   "  open <name>     Show a project, for example: open runbook",
   "  demo <name>     Open its live demo, for example: demo skyrelay",
@@ -55,14 +59,17 @@ function Skills() {
   );
 }
 
-interface TerminalProps {
+interface TerminalProps extends TerminalActions {
   projects: Project[];
-  onClose: () => void;
-  onShow: (project: Project) => void;
-  onTour: () => void;
 }
 
-export default function Terminal({ projects, onClose, onShow, onTour }: TerminalProps) {
+const DOCKS: { name: Dock; label: string; icon: typeof Square }[] = [
+  { name: "center", label: "In the middle", icon: Square },
+  { name: "right", label: "Dock to the right", icon: PanelRight },
+  { name: "bottom", label: "Dock to the bottom", icon: PanelBottom },
+];
+
+export default function Terminal({ projects, onClose, onShow, onTour, onShuffle, onView, dock, onDock }: TerminalProps) {
   const [lines, setLines] = useState<Line[]>([
     { type: "accent", text: "Hello. This is the keyboard way around the site." },
     ...output('Type "help", or press one of the buttons below. Tab completes names.', ""),
@@ -94,6 +101,23 @@ export default function Terminal({ projects, onClose, onShow, onTour }: Terminal
   function answer(command: string, argument: string): Line[] {
     const links = content.links as Record<string, string>;
     if (command === "help") return output(...HELP);
+    if (command === "view") {
+      if (!(VIEWS as readonly string[]).includes(argument)) return [error("view: choose orbit, stack or list"), ...VIEWS.map((name): Line => ({ type: "output", text: `  view ${name}`, run: `view ${name}` }))];
+      onView(argument as View);
+      return output(`Showing the ${argument} view.`);
+    }
+    if (command === "shuffle") {
+      if (!projects.length) return [error("The projects have not loaded.")];
+      onShuffle().then((project) => setLines((past) => [
+        ...past,
+        { type: "accent", text: `→ ${project.title}` },
+        ...output(`  ${project.description}`),
+        { type: "output", text: `  open ${project.title}`, run: `open ${project.title}` },
+        { type: "output", text: "  shuffle again", run: "shuffle" },
+        ...output(""),
+      ])).catch(() => {});
+      return output("Spinning…");
+    }
     if (command === "tour") {
       if (!projects.length) return [error("The projects have not loaded.")];
       onTour();
@@ -165,13 +189,20 @@ export default function Terminal({ projects, onClose, onShow, onTour }: Terminal
   }
 
   return (
-    <div className={`term${large ? " large" : ""}`} role="dialog" aria-label="Terminal" onClick={(event) => event.stopPropagation()}>
+    <div className={`term${large && dock === "center" ? " large" : ""}`} role="dialog" aria-label="Terminal" onClick={(event) => event.stopPropagation()}>
       <div className="term-bar">
         <strong>Terminal</strong>
         <span>{projects.length} projects · {projects.filter((project) => project.demo).length} live demos</span>
-        <button type="button" className="term-size" aria-label={large ? "Smaller" : "Larger"} onClick={() => setLarge(!large)}>
-          {large ? <Minimize2 /> : <Maximize2 />}
-        </button>
+        <div className="term-docks" role="group" aria-label="Place of the terminal">
+          {DOCKS.map(({ name, label, icon: Icon }) => (
+            <button key={name} type="button" aria-label={label} title={label} aria-pressed={dock === name} onClick={() => onDock(name)}><Icon /></button>
+          ))}
+        </div>
+        {dock === "center" && (
+          <button type="button" className="term-size" aria-label={large ? "Smaller" : "Larger"} onClick={() => setLarge(!large)}>
+            {large ? <Minimize2 /> : <Maximize2 />}
+          </button>
+        )}
         <button type="button" aria-label="Close" onClick={onClose}><X /></button>
       </div>
 

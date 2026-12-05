@@ -53,6 +53,14 @@ export function projectLines(projects: Project[], width: number): TerminalLine[]
   ];
 }
 
+// A random project for the shuffle. The chosen ones are in sight already, so it picks
+// among the others when there are any. Returns its place in the list, or -1.
+export function pickForShuffle(projects: Project[], random = Math.random): number {
+  const others = projects.map((project, index) => ({ project, index })).filter(({ project }) => featuredRank(project.title) >= featured.length);
+  const pool = others.length ? others : projects.map((project, index) => ({ project, index }));
+  return pool.length ? pool[Math.floor(random() * pool.length)].index : -1;
+}
+
 // The chosen projects, for the tour
 export const chosenProjects = (projects: Project[]) => projects.filter((project) => featuredRank(project.title) < featured.length);
 

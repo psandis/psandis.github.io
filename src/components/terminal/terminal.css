@@ -36,6 +36,30 @@
 .term-shortcuts span { margin-left: auto; color: #8d94bd; font-size: 11px; }
 .term-shortcuts kbd { padding: 1px 6px; margin-left: 8px; border: 1px solid #33406e; border-radius: 5px; font: inherit; color: #e6e9ff; }
 
+.term-docks { display: flex; gap: 2px; padding: 2px; border: 1px solid #263056; border-radius: 100px; }
+.term-bar .term-docks button { width: 32px; height: 32px; }
+.term-bar .term-docks button[aria-pressed="true"] { background: #d6ff3f; color: #0b1020; }
+.term-docks svg { width: 15px; height: 15px; }
+
+/* Docked beside or below the page, which stays in use */
+@media (min-width: 901px) {
+  .term-backdrop.dock-right, .term-backdrop.dock-bottom { background: transparent; backdrop-filter: none; pointer-events: none; padding: 0 12px 12px; }
+  .term-backdrop.dock-right { place-items: stretch end; padding-top: 12px; }
+  .term-backdrop.dock-bottom { place-items: end stretch; }
+  /* The terminal gets the height of the window, however much has been written in it */
+  .term-backdrop.dock-right { grid-template-rows: minmax(0, 1fr); }
+  .dock-right .term-lift { display: flex; flex-direction: column; width: 440px; height: 100%; min-height: 0; }
+  .dock-right .term { width: 100%; height: auto; flex: 1; min-height: 0; }
+  .dock-bottom .term { width: 100%; height: 42vh; }
+  .dock-right .term, .dock-bottom .term { pointer-events: auto; }
+  .dock-right .term-bar span, .dock-right .term-shortcuts span { display: none; }
+  .dock-right .term-bar strong { flex: 1; }
+}
+
+@media (max-width: 900px) {
+  .term-docks { display: none; }
+}
+
 @media (max-width: 700px) {
   .term-backdrop { padding: 0; }
   .term, .term.large { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
