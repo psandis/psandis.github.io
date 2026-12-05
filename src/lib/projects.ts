@@ -1,5 +1,5 @@
 import featured from "@/data/featured.json";
-import { Project } from "@/types";
+import { GitHubRepo, Project } from "@/types";
 
 const SITE = "https://psandis.github.io/";
 
@@ -12,11 +12,33 @@ export function demoUrl(name: string, homepage: string | null): string | null {
 
 // The chosen projects first, in their order, then the rest as they came
 export function featuredFirst(projects: Project[]): Project[] {
-  const rank = (project: Project) => {
-    const position = featured.indexOf(project.title);
-    return position === -1 ? featured.length : position;
-  };
-  return [...projects].sort((a, b) => rank(a) - rank(b));
+  return [...projects].sort((a, b) => featuredRank(a.title) - featuredRank(b.title));
+}
+
+// The place of a chosen project, or a number after them all
+export function featuredRank(name: string): number {
+  const position = featured.indexOf(name);
+  return position === -1 ? featured.length : position;
 }
 
 export const isSite = (url: string) => url.startsWith(SITE);
+
+const CHARACTER_PIXELS = 8;
+const FIXED_COLUMNS = 43;
+
+const cut = (text: string, length: number) => (text.length > length ? `${text.slice(0, length - 1)}…` : text);
+
+// The terminal's list: the chosen projects first, one line each. A description is added,
+// cut to fit, only when the window is wide enough for it.
+export function projectLines(repos: GitHubRepo[], width: number): string[] {
+  const room = Math.floor((width - 40) / CHARACTER_PIXELS) - FIXED_COLUMNS;
+  const line = (repo: GitHubRepo) => {
+    const demo = demoUrl(repo.name, repo.homepage || (repo.has_pages ? `${SITE}${repo.name}/` : null));
+    const start = `  ${cut(repo.name, 23).padEnd(23)} ${cut(repo.language ?? "", 10).padEnd(10)} ${demo ? "demo" : "    "}`;
+    return room >= 14 && repo.description ? `${start}  ${cut(repo.description, room)}` : start.trimEnd();
+  };
+  const sorted = [...repos].sort((a, b) => featuredRank(a.name) - featuredRank(b.name));
+  const chosen = sorted.filter((repo) => featuredRank(repo.name) < featured.length);
+  const others = sorted.slice(chosen.length);
+  return ["", "Featured:", ...chosen.map(line), "", "More:", ...others.map(line), "", `  ${repos.length} repositories`, ""];
+}

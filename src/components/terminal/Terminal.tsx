@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { projectLines } from "@/lib/projects";
 import "./terminal.css";
 
 interface Line {
@@ -353,20 +354,8 @@ export default function Terminal({ onClose }: TerminalProps) {
       fetch("https://api.github.com/users/psandis/repos?sort=updated&per_page=100")
         .then((res) => res.json())
         .then((repos) => {
-          const output: Line[] = [
-            { type: "output", text: "" },
-            { type: "output", text: "GitHub Repositories:" },
-            { type: "output", text: "─".repeat(50) },
-          ];
-          for (const repo of repos) {
-            const lang = repo.language ? `[${repo.language}]` : "";
-            const desc = repo.description ? ` - ${repo.description}` : "";
-            const name = repo.name.padEnd(22);
-            output.push({ type: "output", text: `  ${name} ${lang.padEnd(14)}${desc}` });
-          }
-          output.push({ type: "output", text: "─".repeat(50) });
-          output.push({ type: "output", text: `  ${repos.length} repositories` });
-          output.push({ type: "output", text: "" });
+          const width = containerRef.current?.clientWidth ?? window.innerWidth;
+          const output: Line[] = projectLines(repos, width).map((text) => ({ type: "output", text }));
           setLines((prev) => {
             const idx = prev.findIndex((l) => l.text === "Fetching repos...");
             if (idx >= 0) return [...prev.slice(0, idx), ...output];
