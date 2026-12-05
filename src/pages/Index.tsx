@@ -7,7 +7,10 @@ import Showcase from "@/components/Showcase";
 import ViewSwitcher, { View } from "@/components/ViewSwitcher";
 import Footer from "@/components/Footer";
 import TerminalModal from "@/components/terminal/TerminalModal";
-import { demoUrl, featuredFirst } from "@/lib/projects";
+import { chosenProjects, demoUrl, featuredFirst } from "@/lib/projects";
+import Tour from "@/components/Tour";
+import { AnimatePresence } from "framer-motion";
+import { Play } from "lucide-react";
 import { GitHubRepo, Project } from "@/types";
 
 // One bright tone per card, taken in turn
@@ -49,6 +52,12 @@ export default function Index() {
   const [tone, setTone] = useState("#2b3a67");
   const showTone = useCallback((project: Project) => setTone(project.color), []);
   const closeTerminal = useCallback(() => setTerminalOpen(false), []);
+  const [touring, setTouring] = useState(false);
+  const closeTour = useCallback(() => setTouring(false), []);
+  const startTour = useCallback(() => {
+    setTerminalOpen(false);
+    setTouring(true);
+  }, []);
   const showProject = useCallback((project: Project) => {
     setTerminalOpen(false);
     setSelectedProject(project);
@@ -88,6 +97,7 @@ export default function Index() {
     load();
   }, []);
 
+
   const ready = !loading && !error && projects.length > 0;
 
   return (
@@ -101,19 +111,25 @@ export default function Index() {
             <h1>I lead teams. <em>I never stopped building.</em></h1>
             <p>Things I build. Feel free to try them out.</p>
           </div>
-          <ViewSwitcher view={view} onChange={setView} />
+          <div className="intro-tools">
+            <button type="button" className="play-tour" onClick={startTour} disabled={!ready} aria-label="Play tour"><Play /><span>Play tour</span></button>
+            <ViewSwitcher view={view} onChange={setView} />
+          </div>
         </div>
 
         {loading && <p className="m-auto text-muted-foreground animate-pulse">Loading projects…</p>}
         {error && <p className="m-auto text-red-300">Failed to load projects. {error}</p>}
         {ready && view !== "list" && (
-          <Showcase key={view} projects={projects} stack={view === "stack"} paused={Boolean(selectedProject) || terminalOpen} onSelect={setSelectedProject} onActive={showTone} />
+          <Showcase key={view} projects={projects} stack={view === "stack"} paused={Boolean(selectedProject) || terminalOpen || touring} onSelect={setSelectedProject} onActive={showTone} />
         )}
         {ready && view === "list" && <ProjectList projects={projects} onSelect={setSelectedProject} />}
       </main>
 
+      <AnimatePresence>
+        {touring && <Tour projects={chosenProjects(projects)} onClose={closeTour} onShow={(project) => { setTouring(false); setSelectedProject(project); }} />}
+      </AnimatePresence>
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-      <TerminalModal open={terminalOpen} projects={projects} onClose={closeTerminal} onShow={showProject} />
+      <TerminalModal open={terminalOpen} projects={projects} onClose={closeTerminal} onShow={showProject} onTour={startTour} />
       <Footer />
     </>
   );

@@ -30,6 +30,7 @@ An interactive portfolio. Projects are fetched live from the GitHub API and show
 - Cards that lean towards the pointer, with a glow in the project's colour
 - Chosen projects first, set in `src/data/featured.json`
 - A badge and a direct link on projects that can be tried in the browser
+- A slideshow of the chosen projects, from `Play tour` or the terminal command `tour`
 - A cover drawn from the name for projects without a screenshot
 - A terminal, opened with `Cmd+K` or `Ctrl+K`, with Tab completion and history
 - An opening animation that any click or key passes
@@ -39,6 +40,7 @@ An interactive portfolio. Projects are fetched live from the GitHub API and show
 
 | Command | Does |
 | --- | --- |
+| `tour` | Plays a slideshow of the chosen projects |
 | `projects` | Lists all projects, chosen ones first. A line can be clicked |
 | `open <name>` | Shows a project, for example `open runbook` |
 | `demo <name>` | Opens its live demo |
@@ -53,6 +55,7 @@ An interactive portfolio. Projects are fetched live from the GitHub API and show
 | --- | --- |
 | `src/data/featured.json` | Which projects are shown first |
 | `src/data/terminal.json` | The texts and skills the terminal shows, and the links |
+| `src/data/tour.json` | Seconds per slide and own words for a project |
 | `public/projects/<repository>.png` | The screenshot of a project. The list is read when the site is built |
 
 ## Storage

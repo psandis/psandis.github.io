@@ -12,9 +12,10 @@ interface Line {
 }
 
 const PROMPT = "visitor@ps ~ $";
-const SHORTCUTS = ["projects", "about", "skills", "contact", "help"];
-const COMMANDS = ["about", "clear", "contact", "date", "demo", "exit", "help", "info", "ls", "open", "projects", "resume", "skills", "whoami"];
+const SHORTCUTS = ["tour", "projects", "about", "skills", "contact", "help"];
+const COMMANDS = ["about", "clear", "contact", "date", "demo", "exit", "help", "info", "ls", "open", "projects", "resume", "skills", "tour", "whoami"];
 const HELP = [
+  "  tour            A slideshow of the chosen projects",
   "  projects        All projects, chosen ones first",
   "  open <name>     Show a project, for example: open runbook",
   "  demo <name>     Open its live demo, for example: demo skyrelay",
@@ -58,9 +59,10 @@ interface TerminalProps {
   projects: Project[];
   onClose: () => void;
   onShow: (project: Project) => void;
+  onTour: () => void;
 }
 
-export default function Terminal({ projects, onClose, onShow }: TerminalProps) {
+export default function Terminal({ projects, onClose, onShow, onTour }: TerminalProps) {
   const [lines, setLines] = useState<Line[]>([
     { type: "accent", text: "Hello. This is the keyboard way around the site." },
     ...output('Type "help", or press one of the buttons below. Tab completes names.', ""),
@@ -92,6 +94,11 @@ export default function Terminal({ projects, onClose, onShow }: TerminalProps) {
   function answer(command: string, argument: string): Line[] {
     const links = content.links as Record<string, string>;
     if (command === "help") return output(...HELP);
+    if (command === "tour") {
+      if (!projects.length) return [error("The projects have not loaded.")];
+      onTour();
+      return output("Starting the tour…");
+    }
     if (command === "ls") return output("about/  projects/  skills/  contact/");
     if (command === "whoami") return output(...content.who);
     if (command === "about") return output(...content.about);

@@ -53,6 +53,9 @@ export function projectLines(projects: Project[], width: number): TerminalLine[]
   ];
 }
 
+// The chosen projects, for the tour
+export const chosenProjects = (projects: Project[]) => projects.filter((project) => featuredRank(project.title) < featured.length);
+
 // An exact name, or the only project that starts with or contains what was typed
 export function findProject(projects: Project[], typed: string): Project | null {
   const exact = projects.find((project) => project.title.toLowerCase() === typed);
