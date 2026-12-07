@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ArrowUpRight, Menu, TerminalSquare, X } from "lucide-react";
 
 const navLinks = [
-  { href: "https://drive.google.com/file/d/1KTgym750rA4502tvToMC2Z95BuEk9vf1/view?usp=drive_link", label: "Resume" },
+  { href: "https://drive.google.com/file/d/1UGbcaKL4SFnuPvYjVf5VWXhxFCxWb2lU/view?usp=drive_link", label: "Resume" },
   { href: "https://github.com/psandis", label: "GitHub" },
   { href: "https://www.linkedin.com/in/petrisandholm/", label: "LinkedIn" },
 ];
