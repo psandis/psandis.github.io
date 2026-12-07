@@ -37,24 +37,18 @@ const HELP = [
 const output = (...texts: string[]): Line[] => texts.map((text) => ({ type: "output", text }));
 const error = (text: string): Line => ({ type: "error", text });
 
-// The groups flow into as many columns as there is room for
+// The groups of the CV flow into as many columns as there is room for
 function Skills() {
   return (
     <div className="skills">
       {content.skills.map((group) => (
         <section key={group.title}>
           <h3>{group.title}</h3>
-          {group.items.map((skill) => (
-            <div key={skill.name} className="skill" title={content.levels[skill.level - 1]}>
-              <span>{skill.name}</span>
-              <span className="skill-meter" role="img" aria-label={content.levels[skill.level - 1]}>
-                {content.levels.map((level, step) => <i key={level} className={step < skill.level ? "on" : ""} />)}
-              </span>
-            </div>
-          ))}
+          <ul>
+            {group.items.map((skill) => <li key={skill}>{skill}</li>)}
+          </ul>
         </section>
       ))}
-      <p>{[...content.levels].reverse().map((level, index) => `${5 - index} ${level}`).join(" · ")}</p>
     </div>
   );
 }

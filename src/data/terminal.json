@@ -17,191 +17,137 @@
     ],
     "skills": [
         {
-            "title": "Languages & Scripting",
+            "title": "Architecture & Technical Leadership",
             "items": [
-                {
-                    "name": "SQL",
-                    "level": 5
-                },
-                {
-                    "name": "JavaScript",
-                    "level": 4
-                },
-                {
-                    "name": "PHP",
-                    "level": 4
-                },
-                {
-                    "name": "TypeScript",
-                    "level": 3
-                },
-                {
-                    "name": "Java",
-                    "level": 3
-                },
-                {
-                    "name": "Python",
-                    "level": 3
-                },
-                {
-                    "name": "Bash/Shell",
-                    "level": 3
-                }
+                "Solution Architecture",
+                "Enterprise Architecture",
+                "Application Architecture",
+                "Integration Architecture",
+                "Architecture Governance"
+            ]
+        },
+        {
+            "title": "Engineering Management",
+            "items": [
+                "People Management",
+                "Recruitment",
+                "Coaching",
+                "Performance Management",
+                "Career Development",
+                "Distributed Team Management"
+            ]
+        },
+        {
+            "title": "Delivery & Governance",
+            "items": [
+                "Roadmap Management",
+                "Budget Management",
+                "Vendor Management",
+                "Stakeholder Management",
+                "Product Ownership",
+                "Agile Delivery",
+                "ITSM"
             ]
         },
         {
             "title": "Cloud & Infrastructure",
             "items": [
-                {
-                    "name": "AWS",
-                    "level": 4
-                },
-                {
-                    "name": "Azure",
-                    "level": 3
-                },
-                {
-                    "name": "Docker",
-                    "level": 4
-                },
-                {
-                    "name": "Terraform",
-                    "level": 3
-                },
-                {
-                    "name": "GCP",
-                    "level": 3
-                },
-                {
-                    "name": "Ansible",
-                    "level": 2
-                },
-                {
-                    "name": "Kubernetes",
-                    "level": 2
-                }
+                "AWS",
+                "Azure",
+                "GCP",
+                "Terraform",
+                "Ansible",
+                "Linux/UNIX",
+                "Docker",
+                "Kubernetes (basic)",
+                "OpenShift (basic)"
             ]
         },
         {
-            "title": "Integration & Messaging",
+            "title": "Integration & APIs",
             "items": [
-                {
-                    "name": "REST/SOAP",
-                    "level": 5
-                },
-                {
-                    "name": "TIBCO BW/EMS",
-                    "level": 4
-                },
-                {
-                    "name": "Kafka",
-                    "level": 3
-                },
-                {
-                    "name": "Apigee",
-                    "level": 3
-                }
+                "Apache Kafka (Confluent)",
+                "Azure Event Hub",
+                "Apigee",
+                "TIBCO BusinessWorks",
+                "TIBCO EMS",
+                "JMS",
+                "REST",
+                "SOAP"
             ]
         },
         {
-            "title": "Platforms",
+            "title": "Observability & DevOps",
             "items": [
-                {
-                    "name": "Salesforce",
-                    "level": 4
-                },
-                {
-                    "name": "WordPress",
-                    "level": 4
-                },
-                {
-                    "name": "Comarch CRM",
-                    "level": 4
-                }
+                "Splunk",
+                "Elastic Stack",
+                "Azure Monitor",
+                "Grafana",
+                "Git",
+                "GitHub Actions",
+                "Jenkins",
+                "CI/CD",
+                "Test Automation"
             ]
         },
         {
-            "title": "Observability",
+            "title": "Enterprise Platforms",
             "items": [
-                {
-                    "name": "Elastic Stack",
-                    "level": 4
-                },
-                {
-                    "name": "Splunk",
-                    "level": 3
-                },
-                {
-                    "name": "Grafana",
-                    "level": 3
-                }
+                "Salesforce Sales Cloud",
+                "Service Cloud",
+                "Industries/Vlocity CPQ",
+                "Comarch CRM",
+                "WordPress",
+                "WooCommerce"
             ]
         },
         {
-            "title": "CI/CD & Dev Tools",
+            "title": "Databases & Analytics",
             "items": [
-                {
-                    "name": "Jira",
-                    "level": 4
-                },
-                {
-                    "name": "Confluence",
-                    "level": 4
-                },
-                {
-                    "name": "GitHub Actions",
-                    "level": 4
-                },
-                {
-                    "name": "Jenkins",
-                    "level": 3
-                },
-                {
-                    "name": "Linear",
-                    "level": 3
-                }
+                "PostgreSQL",
+                "Oracle",
+                "MySQL",
+                "MariaDB",
+                "IBM DB2",
+                "Redis",
+                "Databricks"
             ]
         },
         {
-            "title": "Databases",
+            "title": "Software Development",
             "items": [
-                {
-                    "name": "Oracle",
-                    "level": 3
-                },
-                {
-                    "name": "PostgreSQL",
-                    "level": 4
-                },
-                {
-                    "name": "MySQL",
-                    "level": 4
-                },
-                {
-                    "name": "DB2",
-                    "level": 3
-                },
-                {
-                    "name": "Redis",
-                    "level": 2
-                }
+                "Java",
+                "JavaScript",
+                "TypeScript",
+                "Python",
+                "PHP",
+                "SQL",
+                "Bash",
+                "React",
+                "Next.js",
+                "Node.js"
             ]
         },
         {
-            "title": "AI",
+            "title": "Identity & Security",
             "items": [
-                {
-                    "name": "Claude",
-                    "level": 4
-                },
-                {
-                    "name": "OpenAI",
-                    "level": 4
-                },
-                {
-                    "name": "Gemini",
-                    "level": 4
-                }
+                "OAuth2",
+                "SSO",
+                "LDAP",
+                "SAML",
+                "ClearTrust"
+            ]
+        },
+        {
+            "title": "Architecture & Delivery Tools",
+            "items": [
+                "Bizzdesign (Horizon)",
+                "ARIS",
+                "Lucidchart",
+                "Jira",
+                "Confluence",
+                "Miro",
+                "Linear"
             ]
         }
     ],
@@ -214,12 +160,5 @@
         "github": "https://github.com/psandis",
         "linkedin": "https://www.linkedin.com/in/petrisandholm/",
         "resume": "https://drive.google.com/file/d/1UGbcaKL4SFnuPvYjVf5VWXhxFCxWb2lU/view?usp=drive_link"
-    },
-    "levels": [
-        "Basic",
-        "Familiar",
-        "Proficient",
-        "Advanced",
-        "Expert"
-    ]
+    }
 }

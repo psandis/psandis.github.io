@@ -20,12 +20,8 @@
 .skills { columns: 230px auto; column-gap: 12px; margin: 8px 0 4px; }
 .skills section { break-inside: avoid; margin: 0 0 12px; padding: 12px 14px; border: 1px solid #2a3560; border-radius: 16px; background: rgba(244, 245, 255, 0.03); }
 .skills h3 { margin: 0 0 8px; font: 800 13px var(--font-body); color: #d6ff3f; }
-.skill { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; line-height: 1.9; }
-.skill > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.skill-meter { display: flex; flex: none; gap: 3px; }
-.skill-meter i { width: 9px; height: 9px; border-radius: 3px; background: #2c3764; }
-.skill-meter i.on { background: #d6ff3f; }
-.skills p { column-span: all; margin: 0; color: #8d94bd; font-size: 11px; }
+.skills ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.skills li { padding: 3px 9px; border: 1px solid #2c3764; border-radius: 999px; font-size: 12px; line-height: 1.5; color: #e6e8ff; }
 .term-accent { color: #d6ff3f; font-weight: 700; }
 .term-echo { margin-top: 4px; color: #8ab4ff; }
 .term-link { border-radius: 6px; color: #e6e9ff; cursor: pointer; }
